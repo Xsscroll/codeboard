@@ -64,7 +64,7 @@ aside ul{padding-left:18px;margin:8px 0 0}
 .admin-card p{font-size:13px;margin:5px 0;overflow-wrap:anywhere}
 .admin-card strong{color:#34495d}
 
-/* マイアカウント：文字サイズを拡大 */
+/* マイアカウント */
 #accountView{font-size:17px;line-height:1.8}
 #accountView .account-header h1{font-size:30px}
 #accountView .panel{padding:26px}
@@ -73,9 +73,9 @@ aside ul{padding-left:18px;margin:8px 0 0}
 #accountView .account-summary .muted{font-size:16px}
 #accountView .account-plan{font-size:30px}
 #accountView .account-number{font-size:34px}
-#accountView .account-row{padding:16px 0}
+#accountView .account-row{padding:16px 0;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #edf0f3}
 #accountView .account-row span:first-child{font-size:16px}
-#accountView .account-row strong{font-size:17px}
+#accountView .account-row strong{font-size:17px;overflow-wrap:anywhere}
 #accountView .account-limit-text{font-size:16px}
 #accountView .account-load-status{font-size:15px}
 #accountView .account-listing{padding:20px;margin-top:14px}
@@ -85,13 +85,26 @@ aside ul{padding-left:18px;margin:8px 0 0}
 #accountView .muted{font-size:15px}
 #accountView .empty{font-size:16px;padding:34px 18px}
 #accountView .btn{font-size:16px;padding:12px 18px}
-
 .progress{height:10px;background:#e7edf1;border-radius:10px;overflow:hidden;margin-top:12px}
 .progress-fill{height:100%;background:#187653;border-radius:10px}
 .account-listing{border:1px solid var(--line);padding:15px;margin-top:10px;border-radius:4px}
 .account-listing h3{margin:0 0 6px;font-size:15px}
 .account-listing p{margin:4px 0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 .state-label{display:inline-block;padding:3px 8px;background:#edf3f7;color:#36566e;border-radius:3px;font-size:11px;font-weight:650}
+.auto-setting{border:1px solid var(--line);border-radius:5px;padding:20px;background:#fff}
+.auto-setting-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.auto-setting-title{font-size:18px;font-weight:700;color:#1b3045}
+.auto-toggle{width:58px;height:32px;position:relative;display:inline-block;flex-shrink:0}
+.auto-toggle input{opacity:0;width:0;height:0}
+.auto-toggle-track{position:absolute;inset:0;background:#aeb9c3;border-radius:30px;cursor:pointer;transition:.2s}
+.auto-toggle-track:before{content:"";position:absolute;width:24px;height:24px;left:4px;top:4px;background:white;border-radius:50%;transition:.2s}
+.auto-toggle input:checked+.auto-toggle-track{background:#187653}
+.auto-toggle input:checked+.auto-toggle-track:before{transform:translateX(26px)}
+.auto-toggle input:focus-visible+.auto-toggle-track{outline:3px solid #c6d9e7}
+.auto-toggle input:disabled+.auto-toggle-track{opacity:.5;cursor:wait}
+.auto-explanation{margin-top:15px;padding-top:14px;border-top:1px solid #edf0f3}
+.auto-explanation p{margin:7px 0;color:var(--muted);font-size:14px}
+.auto-state{font-size:14px;font-weight:700;margin-top:8px}
 footer{padding:20px 24px 38px;color:#778493;font-size:11px;line-height:1.8;border-top:1px solid var(--line)}
 @media(max-width:760px){
 .head{padding:12px 17px;align-items:flex-start;flex-direction:column;gap:7px}
@@ -103,10 +116,10 @@ main{padding:22px 14px 40px}
 .panel{padding:17px}
 .card{padding:16px}
 .cardfoot{flex-direction:column;gap:7px}
-.account-row{align-items:flex-start}
 #accountView .panel{padding:20px 17px}
 #accountView .account-header h1{font-size:27px}
 #accountView .account-number{font-size:30px}
+.auto-setting-head{align-items:flex-start}
 }
 </style>
 </head>
@@ -262,7 +275,7 @@ main{padding:22px 14px 40px}
 <div class="panel">
 <h2>掲載状況</h2>
 <div class="account-summary">
-<div class="muted">現在の掲載数</div>
+<div class="muted">今月の掲載数</div>
 <div class="account-number" id="accountCount">読み込み中</div>
 <div class="progress">
 <div class="progress-fill" id="accountProgress" style="width:0%"></div>
@@ -285,6 +298,29 @@ main{padding:22px 14px 40px}
 </div>
 
 <div class="panel">
+<h2>月額自動継続設定</h2>
+<div class="auto-setting">
+<div class="auto-setting-head">
+<div>
+<div class="auto-setting-title">掲載情報の自動継続</div>
+<div class="auto-state" id="autoContinueState">現在：OFF</div>
+</div>
+<label class="auto-toggle" aria-label="月額自動継続">
+<input type="checkbox" id="autoContinueToggle" disabled>
+<span class="auto-toggle-track"></span>
+</label>
+</div>
+<div class="auto-explanation">
+<p><strong>ONの場合</strong>：月が替わると、前月に公開されていた掲載情報を自動的に継続します。継続された掲載情報は、再審査なしで公開されます。</p>
+<p><strong>OFFの場合</strong>：前月の掲載情報は月末で終了し、翌月には自動継続されません。</p>
+<p>現在のプランの掲載上限を超える場合は、前月の公開情報のうち新しいものから優先して継続します。</p>
+<p>新しく申請する掲載と継続する掲載は、どちらも当月の掲載上限に含まれます。</p>
+</div>
+<div id="autoContinueStatus" class="muted" style="margin-top:12px">設定を読み込んでいます。</div>
+</div>
+</div>
+
+<div class="panel">
 <h2>自分の掲載情報</h2>
 <p class="muted">申請した招待情報と現在の審査状況を確認できます。</p>
 <div id="myListings">
@@ -302,12 +338,13 @@ Code Board｜開発版<br>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://rlvdkyguudsvncbpghci.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_M-bEpopc-uSXEGyhhTAg5Q_41Uei5G2";
+const SUPABASE_ANON_KEY = "sb_publishable_M-bEpopc-uSXEGyhhTAg5Q_41Uei5G";
 const ADMIN_UID = "5e264f74-a535-4cc5-a38c-13468f57fa85";
 
 let sb = null;
 let currentUser = null;
 let allListings = [];
+let autoContinueValue = false;
 
 const $ = id => document.getElementById(id);
 const isAdmin = () => currentUser && currentUser.id === ADMIN_UID;
@@ -367,6 +404,10 @@ function setUser(user) {
     $("accountEmail").textContent = user.email || "未登録";
   } else {
     $("accountInfo").textContent = "";
+    $("autoContinueToggle").checked = false;
+    $("autoContinueToggle").disabled = true;
+    $("autoContinueState").textContent = "現在：OFF";
+    $("autoContinueStatus").textContent = "ログインすると設定できます。";
     showHome();
   }
 
@@ -418,6 +459,8 @@ $("openAuth").onclick = () => {
 async function loadMyAccount() {
   if (!currentUser || !sb) return;
 
+  const userAtStart = currentUser.id;
+
   $("accountEmail").textContent = currentUser.email || "未登録";
   $("accountPlan").textContent = "読み込み中";
   $("accountCount").textContent = "読み込み中";
@@ -428,14 +471,16 @@ async function loadMyAccount() {
   const [planResult, listingResult] = await Promise.all([
     sb.from("user_plans")
       .select("plan_name")
-      .eq("user_id", currentUser.id)
+      .eq("user_id", userAtStart)
       .maybeSingle(),
 
     sb.from("listings")
-      .select("id,service_name,category,benefit,status,created_at")
-      .eq("user_id", currentUser.id)
+      .select("id,service_name,category,benefit,status,created_at,period_month")
+      .eq("user_id", userAtStart)
       .order("created_at", { ascending: false })
   ]);
+
+  if (!currentUser || currentUser.id !== userAtStart) return;
 
   if (planResult.error) {
     $("accountPlan").textContent = "取得できません";
@@ -458,10 +503,17 @@ async function loadMyAccount() {
     : 2;
 
   const listings = listingResult.data || [];
+  const now = new Date();
+  const currentMonth = now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-01";
 
-  const pending = listings.filter(item => item.status === "pending").length;
-  const approved = listings.filter(item => item.status === "approved").length;
-  const rejected = listings.filter(item => item.status === "rejected").length;
+  const currentMonthListings = listings.filter(item =>
+    item.period_month === currentMonth
+  );
+
+  const pending = currentMonthListings.filter(item => item.status === "pending").length;
+  const approved = currentMonthListings.filter(item => item.status === "approved").length;
+  const rejected = currentMonthListings.filter(item => item.status === "rejected").length;
   const activeCount = pending + approved;
 
   $("accountPlan").textContent = plan;
@@ -485,7 +537,99 @@ async function loadMyAccount() {
 
   $("accountLoadStatus").textContent = "アカウント情報を読み込みました。";
   renderMyListings(listings);
+  await loadAutoContinueSetting(userAtStart);
 }
+
+async function loadAutoContinueSetting(userId) {
+  if (!currentUser || currentUser.id !== userId) return;
+
+  $("autoContinueToggle").disabled = true;
+  $("autoContinueStatus").textContent = "設定を読み込んでいます。";
+
+  const { data, error } = await sb
+    .from("user_settings")
+    .select("auto_continue")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (!currentUser || currentUser.id !== userId) return;
+
+  if (error) {
+    $("autoContinueStatus").textContent =
+      "設定を読み込めませんでした：" + error.message;
+    return;
+  }
+
+  let setting = data;
+
+  if (!setting) {
+    const { data: inserted, error: insertError } = await sb
+      .from("user_settings")
+      .insert({
+        user_id: userId,
+        auto_continue: false
+      })
+      .select("auto_continue")
+      .single();
+
+    if (!currentUser || currentUser.id !== userId) return;
+
+    if (insertError) {
+      $("autoContinueStatus").textContent =
+        "初期設定を保存できませんでした：" + insertError.message;
+      return;
+    }
+
+    setting = inserted;
+  }
+
+  autoContinueValue = setting.auto_continue === true;
+  $("autoContinueToggle").checked = autoContinueValue;
+  $("autoContinueToggle").disabled = false;
+  updateAutoContinueLabel();
+  $("autoContinueStatus").textContent = "設定を読み込みました。";
+}
+
+function updateAutoContinueLabel() {
+  $("autoContinueState").textContent =
+    "現在：" + (autoContinueValue ? "ON（自動継続する）" : "OFF（自動継続しない）");
+}
+
+$("autoContinueToggle").addEventListener("change", async () => {
+  if (!currentUser) return;
+
+  const userAtStart = currentUser.id;
+  const requestedValue = $("autoContinueToggle").checked;
+  const previousValue = autoContinueValue;
+
+  $("autoContinueToggle").disabled = true;
+  $("autoContinueStatus").textContent = "設定を保存しています。";
+
+  const { error } = await sb
+    .from("user_settings")
+    .upsert({
+      user_id: userAtStart,
+      auto_continue: requestedValue,
+      updated_at: new Date().toISOString()
+    }, {
+      onConflict: "user_id"
+    });
+
+  if (!currentUser || currentUser.id !== userAtStart) return;
+
+  if (error) {
+    autoContinueValue = previousValue;
+    $("autoContinueToggle").checked = previousValue;
+    $("autoContinueStatus").textContent =
+      "保存に失敗しました。設定は変更されていません：" + error.message;
+  } else {
+    autoContinueValue = requestedValue;
+    $("autoContinueStatus").textContent = "設定を保存しました。";
+  }
+
+  updateAutoContinueLabel();
+  $("autoContinueToggle").disabled = false;
+});
 
 function renderMyListings(listings) {
   const container = $("myListings");
@@ -502,7 +646,8 @@ function renderMyListings(listings) {
   const statusNames = {
     pending: "審査中",
     approved: "公開中",
-    rejected: "却下"
+    rejected: "却下",
+    paused: "掲載終了"
   };
 
   for (const item of listings) {
@@ -524,7 +669,7 @@ function renderMyListings(listings) {
 
     const date = document.createElement("p");
     date.textContent =
-      "申請日：" + new Date(item.created_at).toLocaleString("ja-JP");
+      "登録日：" + new Date(item.created_at).toLocaleString("ja-JP");
 
     card.append(title, status, category, benefit, date);
     container.append(card);
@@ -580,7 +725,6 @@ $("listingForm").onsubmit = async event => {
   const raw = $("inviteUrl").value.trim();
   let safeUrl = null;
 
-  // URLが入力されている場合だけ形式を確認する
   if (raw) {
     let parsed;
 
@@ -694,7 +838,7 @@ function renderListings() {
 
     if (item.invite_url) {
       const link = document.createElement("a");
-      link.textContent = "公式ページを開く →";
+      link.textContent = "対応リンクはこちら →";
       link.href = item.invite_url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
