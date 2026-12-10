@@ -63,6 +63,21 @@ aside ul{padding-left:18px;margin:8px 0 0}
 .admin-card{border:1px solid var(--line);padding:16px;margin-bottom:12px;border-radius:4px;background:#fff}
 .admin-card p{font-size:13px;margin:5px 0;overflow-wrap:anywhere}
 .admin-card strong{color:#34495d}
+.account-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.account-header h1{font-size:23px;margin:0;color:#1b3045}
+.account-summary{background:#f5f8fa;border:1px solid var(--line);padding:20px;border-radius:5px;margin-bottom:18px}
+.account-plan{font-size:25px;font-weight:750;color:var(--navy);margin:3px 0}
+.account-number{font-size:25px;font-weight:750;color:var(--navy)}
+.account-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f3}
+.account-row:last-child{border-bottom:0}
+.account-row span:first-child{color:var(--muted);font-size:13px}
+.account-row strong{font-size:13px;text-align:right;overflow-wrap:anywhere}
+.progress{height:8px;background:#e7edf1;border-radius:10px;overflow:hidden;margin-top:10px}
+.progress-fill{height:100%;background:#187653;border-radius:10px}
+.account-listing{border:1px solid var(--line);padding:15px;margin-top:10px;border-radius:4px}
+.account-listing h3{margin:0 0 6px;font-size:15px}
+.account-listing p{margin:4px 0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.state-label{display:inline-block;padding:3px 8px;background:#edf3f7;color:#36566e;border-radius:3px;font-size:11px;font-weight:650}
 footer{padding:20px 24px 38px;color:#778493;font-size:11px;line-height:1.8;border-top:1px solid var(--line)}
 @media(max-width:760px){
 .head{padding:12px 17px;align-items:flex-start;flex-direction:column;gap:7px}
@@ -74,6 +89,7 @@ main{padding:22px 14px 40px}
 .panel{padding:17px}
 .card{padding:16px}
 .cardfoot{flex-direction:column;gap:7px}
+.account-row{align-items:flex-start}
 }
 </style>
 </head>
@@ -82,8 +98,9 @@ main{padding:22px 14px 40px}
 <div class="head">
 <div class="brand">Code <span>Board</span></div>
 <nav>
-<button onclick="document.querySelector('#listingArea').scrollIntoView({behavior:'smooth'})">招待コードを探す</button>
-<button onclick="document.querySelector('#applyArea').scrollIntoView({behavior:'smooth'})">掲載申請</button>
+<button id="homeNav">招待コードを探す</button>
+<button id="applyNav">掲載申請</button>
+<button id="accountNav" class="hidden">マイアカウント</button>
 <button id="openAuth">ログイン・登録</button>
 <button id="logout" class="hidden">ログアウト</button>
 </nav>
@@ -91,6 +108,9 @@ main{padding:22px 14px 40px}
 </header>
 
 <main>
+
+<!-- トップページ -->
+<div id="homeView">
 <section class="hero">
 <p class="eyebrow">INVITATION CODE DIRECTORY</p>
 <h1>招待キャンペーンを、<br>わかりやすく探す。</h1>
@@ -205,6 +225,61 @@ main{padding:22px 14px 40px}
 <div id="adminStatus" class="status">審査待ち情報を読み込んでいます。</div>
 <div id="adminListings"></div>
 </section>
+</div>
+
+<!-- マイアカウント専用画面 -->
+<section id="accountView" class="hidden">
+<div class="account-header">
+<h1>マイアカウント</h1>
+<button class="btn alt" id="backHome">トップページに戻る</button>
+</div>
+
+<div class="panel">
+<h2>アカウント情報</h2>
+<div class="account-row">
+<span>登録メールアドレス</span>
+<strong id="accountEmail">読み込み中</strong>
+</div>
+<div class="account-row">
+<span>現在のプラン</span>
+<strong id="accountPlan">読み込み中</strong>
+</div>
+</div>
+
+<div class="panel">
+<h2>掲載状況</h2>
+<div class="account-summary">
+<div class="muted">現在の掲載数</div>
+<div class="account-number" id="accountCount">読み込み中</div>
+<div class="progress">
+<div class="progress-fill" id="accountProgress" style="width:0%"></div>
+</div>
+<p class="muted" id="accountLimitText">掲載上限を確認しています。</p>
+</div>
+<div class="account-row">
+<span>審査中</span>
+<strong id="pendingCount">-</strong>
+</div>
+<div class="account-row">
+<span>公開中</span>
+<strong id="approvedCount">-</strong>
+</div>
+<div class="account-row">
+<span>却下</span>
+<strong id="rejectedCount">-</strong>
+</div>
+<div id="accountLoadStatus" class="muted" style="margin-top:12px"></div>
+</div>
+
+<div class="panel">
+<h2>自分の掲載情報</h2>
+<p class="muted">申請した招待情報と現在の審査状況を確認できます。</p>
+<div id="myListings">
+<div class="empty">掲載情報を読み込んでいます。</div>
+</div>
+</div>
+</section>
+
 </main>
 
 <footer>
@@ -227,6 +302,14 @@ let allListings = [];
 
 const $ = id => document.getElementById(id);
 const isAdmin = () => currentUser && currentUser.id === ADMIN_UID;
+
+const PLAN_LIMITS = {
+  "FREE": 2,
+  "mini": 10,
+  "スタンダード": 30,
+  "Pro": null,
+  "永久": null
+};
 
 const configured =
   SUPABASE_URL.startsWith("https://") &&
@@ -260,6 +343,7 @@ function setUser(user) {
   currentUser = user;
 
   $("openAuth").classList.toggle("hidden", !!user);
+  $("accountNav").classList.toggle("hidden", !user);
   $("logout").classList.toggle("hidden", !user);
   $("authForm").classList.toggle("hidden", !!user);
   $("accountInfo").classList.toggle("hidden", !user);
@@ -271,6 +355,10 @@ function setUser(user) {
 
   if (user) {
     $("accountInfo").textContent = "ログイン中：" + user.email;
+    $("accountEmail").textContent = user.email || "未登録";
+  } else {
+    $("accountInfo").textContent = "";
+    showHome();
   }
 
   $("adminPanel").classList.toggle("hidden", !isAdmin());
@@ -283,9 +371,159 @@ function setUser(user) {
   }
 }
 
+function showHome() {
+  $("homeView").classList.remove("hidden");
+  $("accountView").classList.add("hidden");
+}
+
+function showAccount() {
+  if (!currentUser) {
+    alert("マイアカウントを利用するにはログインしてください。");
+    return;
+  }
+
+  $("homeView").classList.add("hidden");
+  $("accountView").classList.remove("hidden");
+  loadMyAccount();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("homeNav").onclick = () => {
+  showHome();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+$("applyNav").onclick = () => {
+  showHome();
+  $("applyArea").scrollIntoView({ behavior: "smooth" });
+};
+
+$("accountNav").onclick = showAccount;
+$("backHome").onclick = showHome;
+
 $("openAuth").onclick = () => {
+  showHome();
   $("authPanel").scrollIntoView({ behavior: "smooth" });
 };
+
+async function loadMyAccount() {
+  if (!currentUser || !sb) return;
+
+  $("accountEmail").textContent = currentUser.email || "未登録";
+  $("accountPlan").textContent = "読み込み中";
+  $("accountCount").textContent = "読み込み中";
+  $("accountLimitText").textContent = "掲載上限を確認しています。";
+  $("accountLoadStatus").textContent = "情報を読み込んでいます。";
+  $("myListings").replaceChildren();
+
+  const [planResult, listingResult] = await Promise.all([
+    sb.from("user_plans")
+      .select("plan_name")
+      .eq("user_id", currentUser.id)
+      .maybeSingle(),
+
+    sb.from("listings")
+      .select("id,service_name,category,benefit,status,created_at")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false })
+  ]);
+
+  if (planResult.error) {
+    $("accountPlan").textContent = "取得できません";
+    $("accountLoadStatus").textContent =
+      "プラン情報の取得に失敗しました：" + planResult.error.message;
+    return;
+  }
+
+  if (listingResult.error) {
+    $("accountLoadStatus").textContent =
+      "掲載情報の取得に失敗しました：" + listingResult.error.message;
+    $("accountCount").textContent = "取得できません";
+    $("myListings").textContent = "掲載情報を読み込めませんでした。";
+    return;
+  }
+
+  const plan = planResult.data?.plan_name || "FREE";
+  const limit = Object.prototype.hasOwnProperty.call(PLAN_LIMITS, plan)
+    ? PLAN_LIMITS[plan]
+    : 2;
+
+  const listings = listingResult.data || [];
+
+  const pending = listings.filter(item => item.status === "pending").length;
+  const approved = listings.filter(item => item.status === "approved").length;
+  const rejected = listings.filter(item => item.status === "rejected").length;
+
+  // 審査中・公開中を掲載数として数える
+  const activeCount = pending + approved;
+
+  $("accountPlan").textContent = plan;
+  $("pendingCount").textContent = pending + "件";
+  $("approvedCount").textContent = approved + "件";
+  $("rejectedCount").textContent = rejected + "件";
+
+  if (limit === null) {
+    $("accountCount").textContent = activeCount + "件";
+    $("accountLimitText").textContent = "掲載上限：無制限";
+    $("accountProgress").style.width = "100%";
+  } else {
+    const remaining = Math.max(0, limit - activeCount);
+    const percentage = Math.min(100, activeCount / limit * 100);
+
+    $("accountCount").textContent = activeCount + " / " + limit + "件";
+    $("accountLimitText").textContent =
+      "残り " + remaining + "件 ／ 掲載上限 " + limit + "件";
+    $("accountProgress").style.width = percentage + "%";
+  }
+
+  $("accountLoadStatus").textContent = "アカウント情報を読み込みました。";
+
+  renderMyListings(listings);
+}
+
+function renderMyListings(listings) {
+  const container = $("myListings");
+  container.replaceChildren();
+
+  if (!listings.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "まだ掲載申請はありません。";
+    container.append(empty);
+    return;
+  }
+
+  const statusNames = {
+    pending: "審査中",
+    approved: "公開中",
+    rejected: "却下"
+  };
+
+  for (const item of listings) {
+    const card = document.createElement("div");
+    card.className = "account-listing";
+
+    const title = document.createElement("h3");
+    title.textContent = item.service_name;
+
+    const status = document.createElement("span");
+    status.className = "state-label";
+    status.textContent = statusNames[item.status] || item.status;
+
+    const category = document.createElement("p");
+    category.textContent = "カテゴリ：" + item.category;
+
+    const benefit = document.createElement("p");
+    benefit.textContent = "特典：" + item.benefit;
+
+    const date = document.createElement("p");
+    date.textContent =
+      "申請日：" + new Date(item.created_at).toLocaleString("ja-JP");
+
+    card.append(title, status, category, benefit, date);
+    container.append(card);
+  }
+}
 
 $("signup").onclick = async () => {
   if (!sb) return alert("Supabaseの設定を確認してください。");
@@ -300,7 +538,7 @@ $("signup").onclick = async () => {
     email,
     password,
     options: {
-      emailRedirectTo: "https://xsscroll.github.io/codeboard/"
+      emailRedirectTo: "https://xssroll.github.io/codeboard/"
     }
   });
 
