@@ -1,263 +1,568 @@
+
 <!DOCTYPE html>
 <html lang="ja">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width,initial-scale=1" />
-		<meta name="theme-color" content="#111827" />
-		<title>CodeBoard｜招待コードを探す</title>
-		<style>
-			:root{--ink:#172536;--muted:#667487;--line:#dfe5eb;--bg:#f4f6f8;--paper:#fff;--navy:#14283f;--blue:#245b82;--green:#187653;--soft:#edf3f7}
-			*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;font-size:15px;line-height:1.65}
-			header{background:#fff;border-bottom:1px solid var(--line)}.head,main,footer{max-width:1160px;margin:auto}.head{min-height:70px;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-size:21px;font-weight:750;letter-spacing:-.5px;color:var(--navy)}.brand span{font-weight:450;color:var(--blue)}nav{display:flex;align-items:center;gap:22px}nav button{background:none;border:0;color:#405267;font:inherit;font-size:14px;cursor:pointer;padding:8px 0}nav button:hover{color:var(--blue)}
-			main{padding:34px 24px 56px}.hero{background:#eaf0f4;border:1px solid #dce5eb;padding:34px 38px;margin-bottom:28px;border-radius:5px}.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.5px;color:#45657d;margin:0 0 10px}.hero h1{font-size:clamp(25px,4vw,36px);line-height:1.35;letter-spacing:-.7px;margin:0 0 10px;color:#152b40}.hero p{margin:0;max-width:660px;color:#506276;font-size:14px}
-			.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:22px;margin-bottom:18px}.panel h2{font-size:18px;margin:0 0 16px;color:#1b3045}.panel h3{font-size:15px;margin:0 0 12px;color:#1b3045}.toolbar{display:flex;gap:10px;margin-bottom:18px}.toolbar input,.toolbar select,.field input,.field textarea,.field select{width:100%;border:1px solid #cfd8e1;border-radius:4px;padding:12px 13px;font:inherit;background:#fff;color:var(--ink)}.toolbar input{flex:1;min-width:0}.toolbar select{width:180px}.toolbar input:focus,.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #c6d9e7;border-color:#5b819c}
-			.cards{display:grid;gap:0}.card{background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:0;padding:18px 19px}.card:first-child{border-radius:4px 4px 0 0}.card:last-child{border-bottom:1px solid var(--line);border-radius:0 0 4px 4px}.card h3{font-size:16px;margin:8px 0 5px;color:#1b3045}.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}.tag{display:inline-block;background:#edf3f7;color:#36566e;border-radius:3px;padding:3px 8px;font-size:11px;font-weight:650}.reward{color:var(--green);font-size:13px;font-weight:650;margin-top:8px}.cardfoot{border-top:1px solid #edf0f3;padding-top:11px;margin-top:13px;display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.cardfoot a{color:#245b82;font-weight:650;text-decoration:none}.cardfoot a:hover{text-decoration:underline}
-			.btn{border:1px solid #1c5277;border-radius:4px;background:#1c5277;color:white;padding:10px 16px;font:inherit;font-size:14px;font-weight:650;cursor:pointer}.btn:hover{background:#163f5c}.btn.alt{background:#fff;color:#254e6c;border-color:#bdcbd6}.btn.alt:hover{background:#f1f5f8}.btn:disabled{opacity:.5;cursor:not-allowed}.field{display:grid;gap:6px;margin-bottom:14px}.field label{font-size:13px;font-weight:650;color:#34495d}.field textarea{min-height:95px;resize:vertical}.muted,.note{color:var(--muted);font-size:12px;line-height:1.75}.status{padding:12px 14px;border:1px solid #d5e0e8;border-left:3px solid #537b98;border-radius:3px;background:#f5f8fa;color:#34536a;font-size:13px;margin:12px 0;overflow-wrap:anywhere}.hidden{display:none!important}.empty{padding:30px 18px;text-align:center;color:var(--muted);border:1px dashed #cbd5de;border-radius:4px;font-size:13px}.side-note{border-top:1px solid #e8edf1;padding-top:13px;margin-top:13px}aside ul{padding-left:18px;margin:8px 0 0}footer{padding:20px 24px 38px;color:#778493;font-size:11px;line-height:1.8;border-top:1px solid var(--line)}
-			@media(max-width:760px){.head{padding:12px 17px;align-items:flex-start;flex-direction:column;gap:7px}nav{gap:16px;flex-wrap:wrap}main{padding:22px 14px 40px}.hero{padding:25px 21px}.grid{grid-template-columns:1fr;gap:4px}.toolbar select{width:135px}.panel{padding:17px}.card{padding:16px}.cardfoot{flex-direction:column;gap:7px}}
-		</style>
-	</head>
-	<body>
-		<header>
-			<div class="head">
-				<div class="brand">Code <span>Board</span></div>
-				<nav>
-					<button
-						onclick="document.querySelector('#listingArea').scrollIntoView({behavior:'smooth'})"
-					>
-						招待コードを探す</button
-					><button
-						onclick="document.querySelector('#applyArea').scrollIntoView({behavior:'smooth'})"
-					>
-						掲載申請</button
-					><button id="openAuth">ログイン・登録</button
-					><button id="logout" class="hidden">ログアウト</button>
-				</nav>
-			</div>
-		</header>
-		<main>
-			<section class="hero">
-				<p class="eyebrow">INVITATION CODE DIRECTORY</p>
-				<h1>招待キャンペーンを、<br />わかりやすく探す。</h1>
-				<p>
-					さまざまなサービスの招待特典を一覧で比較できます。利用前に、各サービスの最新の条件をご確認ください。
-				</p>
-			</section>
-			<div id="configNotice" class="status">
-				初期設定が必要です。READMEの手順に沿ってSupabaseのURLと公開キーを設定してください。
-			</div>
-			<div class="grid">
-				<section id="listingArea">
-					<div class="panel">
-						<h2>招待コード一覧</h2>
-						<div class="toolbar">
-							<input
-								id="search"
-								placeholder="サービス名・特典内容から検索"
-							/><select id="category">
-								<option value="">すべてのカテゴリ</option>
-								<option>ショッピング</option>
-								<option>アプリ・サービス</option>
-								<option>学習</option>
-								<option>その他</option>
-							</select>
-						</div>
-						<div id="listings" class="cards">
-							<div class="empty">
-								データベース接続後、審査済みの掲載が表示されます。
-							</div>
-						</div>
-					</div>
-					<div class="panel" id="applyArea">
-						<h2>招待情報の掲載を申請</h2>
-						<div id="userState" class="muted">
-							申請にはログインが必要です。
-						</div>
-						<form id="listingForm" class="hidden">
-							<div class="field">
-								<label for="service"
-									>サービス・キャンペーン名 *</label
-								><input id="service" maxlength="70" required />
-							</div>
-							<div class="field">
-								<label for="categoryInput">カテゴリ *</label
-								><select id="categoryInput" required>
-									<option value="">選択してください</option>
-									<option>ショッピング</option>
-									<option>アプリ・サービス</option>
-									<option>学習</option>
-									<option>その他</option>
-								</select>
-							</div>
-							<div class="field">
-								<label for="benefit">招待特典の内容 *</label
-								><input id="benefit" maxlength="140" required />
-							</div>
-							<div class="field">
-								<label for="inviteCode"
-									>招待コード（任意）</label
-								><input id="inviteCode" maxlength="100" />
-							</div>
-							<div class="field">
-								<label for="inviteUrl">招待URL *</label
-								><input
-									id="inviteUrl"
-									type="url"
-									maxlength="500"
-									placeholder="https://..."
-									required
-								/>
-							</div>
-							<div class="field">
-								<label for="conditions"
-									>利用条件・注意事項 *</label
-								><textarea
-									id="conditions"
-									maxlength="1000"
-									required
-								></textarea>
-							</div>
-							<button class="btn" type="submit">
-								掲載審査を申請する
-							</button>
-						</form>
-						<div
-							id="formStatus"
-							class="status hidden"
-							role="status"
-						></div>
-					</div>
-				</section>
-				<aside>
-					<div class="panel">
-						<h3>掲載について</h3>
-						<p class="muted">
-							現在は無料掲載のテスト運用です。申請内容は運営者が確認したうえで公開します。
-						</p>
-						<div class="side-note">
-							<span class="muted">表示回数について</span>
-							<p class="muted">
-								表示回数はサイトの利用状況を確認してから設計します。現段階では表示回数を保証しません。
-							</p>
-						</div>
-					</div>
-					<div class="panel">
-						<h3>掲載基準</h3>
-						<ul class="muted">
-							<li>特典・条件を正確に記載する</li>
-							<li>公式の招待URLを使用する</li>
-							<li>審査完了後に公開する</li>
-							<li>危険・違法・年齢制限のある内容は掲載不可</li>
-						</ul>
-					</div>
-					<div class="panel" id="authPanel">
-						<h3>アカウント</h3>
-						<div id="authForm">
-							<div class="field">
-								<label for="email">メールアドレス</label
-								><input
-									id="email"
-									type="email"
-									autocomplete="email"
-								/>
-							</div>
-							<div class="field">
-								<label for="password"
-									>パスワード（8文字以上）</label
-								><input
-									id="password"
-									type="password"
-									minlength="8"
-									autocomplete="current-password"
-								/>
-							</div>
-							<button class="btn" id="signup">新規登録</button>
-							<button class="btn alt" id="signin">
-								ログイン
-							</button>
-							<p class="note">
-								登録後、確認メールが届く設定の場合はメール内のリンクを開いてください。
-							</p>
-						</div>
-						<div id="accountInfo" class="muted hidden"></div>
-					</div>
-				</aside>
-			</div>
-		</main>
-		<footer>
-			Code Board｜開発版<br />掲載情報は運営者の審査を経て公開します。正式公開前に利用規約・プライバシーポリシー・問い合わせ窓口を整備してください。
-		</footer>
-		<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-		<script>
-			/* SupabaseのProject URLとanon public keyをここに設定。service_role keyは絶対に置かない。 */
-			const SUPABASE_URL = "https://rlvdkyguudsvncbpghci.supabase.co";
-			const SUPABASE_ANON_KEY = "sb_publishable_M-bEpopc-uSXEGyhhTAg5Q_41Uei5G2";
-			let sb = null, currentUser = null, allListings = [];
-			const $ = id => document.getElementById(id);
-			const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
-			if (configured && window.supabase) {
-			  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-			  $("configNotice").classList.add("hidden");
-			  initialize();
-			}
-			async function initialize(){
-			  const {data:{session}} = await sb.auth.getSession();
-			  setUser(session?.user || null);
-			  sb.auth.onAuthStateChange((_event, session)=>setUser(session?.user || null));
-			  await loadListings();
-			}
-			function setUser(user){
-			  currentUser=user;
-			  $("openAuth").classList.toggle("hidden",!!user);
-			  $("logout").classList.toggle("hidden",!user);
-			  $("authForm").classList.toggle("hidden",!!user);
-			  $("accountInfo").classList.toggle("hidden",!user);
-			  $("listingForm").classList.toggle("hidden",!user);
-			  $("userState").textContent=user ? "ログイン中です。申請内容は審査待ちとして登録されます。" : "申請にはログインが必要です。";
-			  if(user) $("accountInfo").textContent="ログイン中："+user.email;
-			}
-			$("openAuth").onclick=()=>$("authPanel").scrollIntoView({behavior:"smooth"});
-			$("signup").onclick=async()=>{if(!sb)return alert("先にSupabase設定を完了してください。");const email=$("email").value.trim(),password=$("password").value;if(password.length<8)return alert("パスワードは8文字以上にしてください。");const {error}=await sb.auth.signUp({
-  email,
-  password,
-  options: {
-    emailRedirectTo: 'https://xsscroll.github.io/codeboard/'
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>CodeBoard｜招待コードを探す</title>
+<style>
+:root{--ink:#172536;--muted:#667487;--line:#dfe5eb;--bg:#f4f6f8;--paper:#fff;--navy:#14283f;--blue:#245b82;--green:#187653;--soft:#edf3f7}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;font-size:15px;line-height:1.65}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.head,main,footer{max-width:1160px;margin:auto}
+.head{min-height:70px;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:21px;font-weight:750;letter-spacing:-.5px;color:var(--navy)}
+.brand span{font-weight:450;color:var(--blue)}
+nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#405267;font:inherit;font-size:14px;cursor:pointer;padding:8px 0}
+nav button:hover{color:var(--blue)}
+main{padding:34px 24px 56px}
+.hero{background:#eaf0f4;border:1px solid #dce5eb;padding:34px 38px;margin-bottom:28px;border-radius:5px}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.5px;color:#45657d;margin:0 0 10px}
+.hero h1{font-size:clamp(25px,4vw,36px);line-height:1.35;letter-spacing:-.7px;margin:0 0 10px;color:#152b40}
+.hero p{margin:0;max-width:660px;color:#506276;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:22px;margin-bottom:18px}
+.panel h2{font-size:18px;margin:0 0 16px;color:#1b3045}
+.panel h3{font-size:15px;margin:0 0 12px;color:#1b3045}
+.toolbar{display:flex;gap:10px;margin-bottom:18px}
+.toolbar input,.toolbar select,.field input,.field textarea,.field select{width:100%;border:1px solid #cfd8e1;border-radius:4px;padding:12px 13px;font:inherit;background:#fff;color:var(--ink)}
+.toolbar input{flex:1;min-width:0}
+.toolbar select{width:180px}
+.toolbar input:focus,.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #c6d9e7;border-color:#5b819c}
+.cards{display:grid;gap:0}
+.card{background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:0;padding:18px 19px}
+.card:first-child{border-radius:4px 4px 0 0}
+.card:last-child{border-bottom:1px solid var(--line);border-radius:0 0 4px 4px}
+.card h3{font-size:16px;margin:8px 0 5px;color:#1b3045}
+.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.tag{display:inline-block;background:#edf3f7;color:#36566e;border-radius:3px;padding:3px 8px;font-size:11px;font-weight:650}
+.reward{color:var(--green);font-size:13px;font-weight:650;margin-top:8px}
+.cardfoot{border-top:1px solid #edf0f3;padding-top:11px;margin-top:13px;display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.cardfoot a{color:#245b82;font-weight:650;text-decoration:none}
+.btn{border:1px solid #1c5277;border-radius:4px;background:#1c5277;color:white;padding:10px 16px;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+.btn:hover{background:#163f5c}
+.btn.alt{background:#fff;color:#254e6c;border-color:#bdcbd6}
+.btn.alt:hover{background:#f1f5f8}
+.btn.danger{background:#fff;color:#a33b3b;border-color:#d8aaaa}
+.btn.danger:hover{background:#fff4f4}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-size:13px;font-weight:650;color:#34495d}
+.field textarea{min-height:95px;resize:vertical}
+.muted,.note{color:var(--muted);font-size:12px;line-height:1.75}
+.status{padding:12px 14px;border:1px solid #d5e0e8;border-left:3px solid #537b98;border-radius:3px;background:#f5f8fa;color:#34536a;font-size:13px;margin:12px 0;overflow-wrap:anywhere}
+.hidden{display:none!important}
+.empty{padding:30px 18px;text-align:center;color:var(--muted);border:1px dashed #cbd5de;border-radius:4px;font-size:13px}
+.side-note{border-top:1px solid #e8edf1;padding-top:13px;margin-top:13px}
+aside ul{padding-left:18px;margin:8px 0 0}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.admin-card{border:1px solid var(--line);padding:16px;margin-bottom:12px;border-radius:4px;background:#fff}
+.admin-card p{font-size:13px;margin:5px 0;overflow-wrap:anywhere}
+.admin-card strong{color:#34495d}
+footer{padding:20px 24px 38px;color:#778493;font-size:11px;line-height:1.8;border-top:1px solid var(--line)}
+@media(max-width:760px){
+.head{padding:12px 17px;align-items:flex-start;flex-direction:column;gap:7px}
+nav{gap:16px;flex-wrap:wrap}
+main{padding:22px 14px 40px}
+.hero{padding:25px 21px}
+.grid{grid-template-columns:1fr;gap:4px}
+.toolbar select{width:135px}
+.panel{padding:17px}
+.card{padding:16px}
+.cardfoot{flex-direction:column;gap:7px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<div class="brand">Code <span>Board</span></div>
+<nav>
+<button onclick="document.querySelector('#listingArea').scrollIntoView({behavior:'smooth'})">招待コードを探す</button>
+<button onclick="document.querySelector('#applyArea').scrollIntoView({behavior:'smooth'})">掲載申請</button>
+<button id="openAuth">ログイン・登録</button>
+<button id="logout" class="hidden">ログアウト</button>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="hero">
+<p class="eyebrow">INVITATION CODE DIRECTORY</p>
+<h1>招待キャンペーンを、<br>わかりやすく探す。</h1>
+<p>さまざまなサービスの招待特典を一覧で比較できます。利用前に、各サービスの最新の条件をご確認ください。</p>
+</section>
+
+<div id="configNotice" class="status">
+初期設定が必要です。SupabaseのURLと公開キーを確認してください。
+</div>
+
+<div class="grid">
+<section id="listingArea">
+<div class="panel">
+<h2>招待コード一覧</h2>
+<div class="toolbar">
+<input id="search" placeholder="サービス名・特典内容から検索">
+<select id="category">
+<option value="">すべてのカテゴリ</option>
+<option>ショッピング</option>
+<option>アプリ・サービス</option>
+<option>学習</option>
+<option>その他</option>
+</select>
+</div>
+<div id="listings" class="cards">
+<div class="empty">データベースから掲載情報を読み込んでいます。</div>
+</div>
+</div>
+
+<div class="panel" id="applyArea">
+<h2>招待情報の掲載を申請</h2>
+<div id="userState" class="muted">申請にはログインが必要です。</div>
+<form id="listingForm" class="hidden">
+<div class="field">
+<label for="service">サービス・キャンペーン名 *</label>
+<input id="service" maxlength="70" required>
+</div>
+<div class="field">
+<label for="categoryInput">カテゴリ *</label>
+<select id="categoryInput" required>
+<option value="">選択してください</option>
+<option>ショッピング</option>
+<option>アプリ・サービス</option>
+<option>学習</option>
+<option>その他</option>
+</select>
+</div>
+<div class="field">
+<label for="benefit">招待特典の内容 *</label>
+<input id="benefit" maxlength="140" required>
+</div>
+<div class="field">
+<label for="inviteCode">招待コード（任意）</label>
+<input id="inviteCode" maxlength="100">
+</div>
+<div class="field">
+<label for="inviteUrl">招待URL *</label>
+<input id="inviteUrl" type="url" maxlength="500" placeholder="https://..." required>
+</div>
+<div class="field">
+<label for="conditions">利用条件・注意事項 *</label>
+<textarea id="conditions" maxlength="1000" required></textarea>
+</div>
+<button class="btn" type="submit">掲載審査を申請する</button>
+</form>
+<div id="formStatus" class="status hidden" role="status"></div>
+</div>
+</section>
+
+<aside>
+<div class="panel">
+<h3>掲載について</h3>
+<p class="muted">現在は無料掲載のテスト運用です。申請内容は運営者が確認したうえで公開します。</p>
+<div class="side-note">
+<span class="muted">表示回数について</span>
+<p class="muted">表示回数はサイトの利用状況を確認してから設計します。現段階では表示回数を保証しません。</p>
+</div>
+</div>
+<div class="panel">
+<h3>掲載基準</h3>
+<ul class="muted">
+<li>特典・条件を正確に記載する</li>
+<li>公式の招待URLを使用する</li>
+<li>審査完了後に公開する</li>
+<li>危険・違法・年齢制限のある内容は掲載不可</li>
+</ul>
+</div>
+<div class="panel" id="authPanel">
+<h3>アカウント</h3>
+<div id="authForm">
+<div class="field">
+<label for="email">メールアドレス</label>
+<input id="email" type="email" autocomplete="email">
+</div>
+<div class="field">
+<label for="password">パスワード（8文字以上）</label>
+<input id="password" type="password" minlength="8" autocomplete="current-password">
+</div>
+<button class="btn" id="signup" type="button">新規登録</button>
+<button class="btn alt" id="signin" type="button">ログイン</button>
+<p class="note">登録後、確認メールが届いた場合はメール内のリンクを開いてください。</p>
+</div>
+<div id="accountInfo" class="muted hidden"></div>
+</div>
+</aside>
+</div>
+
+<!-- 運営者専用の審査画面 -->
+<section id="adminPanel" class="panel hidden">
+<h2>運営者専用｜掲載審査</h2>
+<p class="muted">審査待ちの申請を確認し、承認または却下できます。</p>
+<div id="adminStatus" class="status">審査待ち情報を読み込んでいます。</div>
+<div id="adminListings"></div>
+</section>
+</main>
+
+<footer>
+Code Board｜開発版<br>
+掲載情報は運営者の審査を経て公開します。正式公開前に利用規約・プライバシーポリシー・問い合わせ窓口を整備してください。
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Supabase設定 */
+const SUPABASE_URL = "https://rlvdkyguudsvncbpghci.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_M-bEpopc-uSXEGyhhTAg5Q_41Uei5G2";
+
+/* 運営者アカウントのUID */
+const ADMIN_UID = "5e264f74-a535-4cc5-a38c-13468f57fa85";
+
+let sb = null;
+let currentUser = null;
+let allListings = [];
+
+const $ = id => document.getElementById(id);
+const isAdmin = () => currentUser && currentUser.id === ADMIN_UID;
+
+const configured =
+  SUPABASE_URL.startsWith("https://") &&
+  !SUPABASE_ANON_KEY.includes("YOUR_");
+
+if (configured && window.supabase) {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  $("configNotice").classList.add("hidden");
+  initialize();
+}
+
+async function initialize() {
+  const { data, error } = await sb.auth.getSession();
+
+  if (error) {
+    $("configNotice").textContent = "ログイン状態を確認できませんでした。";
+    $("configNotice").classList.remove("hidden");
+    return;
   }
-});alert(error?error.message:"登録処理を受け付けました。メール確認が必要な場合は受信箱を確認してください。");};
-			$("signin").onclick=async()=>{if(!sb)return;const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)alert(error.message);};
-			$("logout").onclick=async()=>{await sb.auth.signOut();};
-			$("listingForm").onsubmit=async e=>{
-			 e.preventDefault();if(!currentUser)return;
-			 const raw=$("inviteUrl").value.trim();let parsed;try{parsed=new URL(raw);}catch{return showStatus("URLの形式を確認してください。");}
-			 if(parsed.protocol!=="https:")return showStatus("安全のためhttps://で始まるURLのみ申請できます。");
-			 const payload={user_id:currentUser.id,service_name:$("service").value.trim(),category:$("categoryInput").value,benefit:$("benefit").value.trim(),invite_code:$("inviteCode").value.trim()||null,invite_url:raw,conditions:$("conditions").value.trim(),status:"pending"};
-			 const {error}=await sb.from("listings").insert(payload);
-			 if(error)return showStatus("申請できませんでした："+error.message);
-			 e.target.reset();showStatus("申請を受け付けました。運営者の審査後に掲載されます。");
-			};
-			function showStatus(s){$("formStatus").textContent=s;$("formStatus").classList.remove("hidden");}
-			async function loadListings(){
-			 const {data,error}=await sb.from("listings").select("id,service_name,category,benefit,invite_code,invite_url,conditions,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(100);
-			 if(error){$("listings").innerHTML='<div class="empty">掲載を読み込めません。設定を確認してください。</div>';return;}
-			 allListings=data||[];renderListings();
-			}
-			function renderListings(){
-			 const q=$("search").value.toLowerCase().trim(),cat=$("category").value;
-			 const filtered=allListings.filter(x=>(!cat||x.category===cat)&&(!q||(x.service_name+" "+x.benefit+" "+x.conditions).toLowerCase().includes(q)));
-			 $("listings").innerHTML="";
-			 if(!filtered.length){$("listings").innerHTML='<div class="empty">現在、該当する掲載はありません。</div>';return;}
-			 for(const x of filtered){
-			  const card=document.createElement("article");card.className="card";
-			  const tag=document.createElement("span");tag.className="tag";tag.textContent=x.category;
-			  const h=document.createElement("h3");h.textContent=x.service_name;
-			  const p=document.createElement("p");p.textContent=x.conditions;
-			  const reward=document.createElement("div");reward.className="reward";reward.textContent="特典："+x.benefit;
-			  const foot=document.createElement("div");foot.className="cardfoot";
-			  const code=document.createElement("span");code.textContent=x.invite_code?"コード："+x.invite_code:"招待リンクから利用";
-			  const a=document.createElement("a");a.textContent="公式ページを開く →";a.href=x.invite_url;a.target="_blank";a.rel="noopener noreferrer";
-			  foot.append(code,a);card.append(tag,h,p,reward,foot);$("listings").append(card);
-			 }
-			}
-			$("search").addEventListener("input",renderListings);$("category").addEventListener("change",renderListings);
-		</script>
-	</body>
+
+  setUser(data.session?.user || null);
+
+  sb.auth.onAuthStateChange((_event, session) => {
+    setUser(session?.user || null);
+  });
+
+  await loadListings();
+}
+
+function setUser(user) {
+  currentUser = user;
+
+  $("openAuth").classList.toggle("hidden", !!user);
+  $("logout").classList.toggle("hidden", !user);
+  $("authForm").classList.toggle("hidden", !!user);
+  $("accountInfo").classList.toggle("hidden", !user);
+  $("listingForm").classList.toggle("hidden", !user);
+
+  $("userState").textContent = user
+    ? "ログイン中です。申請内容は審査待ちとして登録されます。"
+    : "申請にはログインが必要です。";
+
+  if (user) {
+    $("accountInfo").textContent = "ログイン中：" + user.email;
+  }
+
+  $("adminPanel").classList.toggle("hidden", !isAdmin());
+
+  if (isAdmin()) {
+    loadAdminListings();
+  } else {
+    $("adminListings").replaceChildren();
+    $("adminStatus").textContent = "運営者アカウントでログインすると審査情報が表示されます。";
+  }
+}
+
+$("openAuth").onclick = () => {
+  $("authPanel").scrollIntoView({ behavior: "smooth" });
+};
+
+$("signup").onclick = async () => {
+  if (!sb) return alert("Supabaseの設定を確認してください。");
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email) return alert("メールアドレスを入力してください。");
+  if (password.length < 8) return alert("パスワードは8文字以上にしてください。");
+
+  const { error } = await sb.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: "https://xsscroll.github.io/codeboard/"
+    }
+  });
+
+  alert(error
+    ? error.message
+    : "登録処理を受け付けました。メール確認が必要な場合は受信箱を確認してください。");
+};
+
+$("signin").onclick = async () => {
+  if (!sb) return;
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  const { error } = await sb.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) alert(error.message);
+};
+
+$("logout").onclick = async () => {
+  if (!sb) return;
+  const { error } = await sb.auth.signOut();
+  if (error) alert(error.message);
+};
+
+$("listingForm").onsubmit = async event => {
+  event.preventDefault();
+  if (!currentUser) return;
+
+  const raw = $("inviteUrl").value.trim();
+  let parsed;
+
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return showStatus("URLの形式を確認してください。");
+  }
+
+  if (parsed.protocol !== "https:") {
+    return showStatus("安全のためhttps://で始まるURLのみ申請できます。");
+  }
+
+  const payload = {
+    user_id: currentUser.id,
+    service_name: $("service").value.trim(),
+    category: $("categoryInput").value,
+    benefit: $("benefit").value.trim(),
+    invite_code: $("inviteCode").value.trim() || null,
+    invite_url: raw,
+    conditions: $("conditions").value.trim(),
+    status: "pending"
+  };
+
+  const { error } = await sb.from("listings").insert(payload);
+
+  if (error) {
+    return showStatus("申請できませんでした：" + error.message);
+  }
+
+  event.target.reset();
+  showStatus("申請を受け付けました。運営者の審査後に掲載されます。");
+};
+
+function showStatus(message) {
+  $("formStatus").textContent = message;
+  $("formStatus").classList.remove("hidden");
+}
+
+async function loadListings() {
+  const { data, error } = await sb
+    .from("listings")
+    .select("id,service_name,category,benefit,invite_code,invite_url,conditions,created_at")
+    .eq("status", "approved")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    $("listings").textContent = "掲載を読み込めません。設定を確認してください。";
+    return;
+  }
+
+  allListings = data || [];
+  renderListings();
+}
+
+function renderListings() {
+  const q = $("search").value.toLowerCase().trim();
+  const cat = $("category").value;
+
+  const filtered = allListings.filter(item =>
+    (!cat || item.category === cat) &&
+    (!q || (
+      item.service_name + " " +
+      item.benefit + " " +
+      item.conditions
+    ).toLowerCase().includes(q))
+  );
+
+  $("listings").replaceChildren();
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "現在、該当する掲載はありません。";
+    $("listings").append(empty);
+    return;
+  }
+
+  for (const item of filtered) {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = item.category;
+
+    const heading = document.createElement("h3");
+    heading.textContent = item.service_name;
+
+    const description = document.createElement("p");
+    description.textContent = item.conditions;
+
+    const reward = document.createElement("div");
+    reward.className = "reward";
+    reward.textContent = "特典：" + item.benefit;
+
+    const foot = document.createElement("div");
+    foot.className = "cardfoot";
+
+    const code = document.createElement("span");
+    code.textContent = item.invite_code
+      ? "コード：" + item.invite_code
+      : "招待リンクから利用";
+
+    const link = document.createElement("a");
+    link.textContent = "公式ページを開く →";
+    link.href = item.invite_url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    foot.append(code, link);
+    card.append(tag, heading, description, reward, foot);
+    $("listings").append(card);
+  }
+}
+
+async function loadAdminListings() {
+  if (!isAdmin()) return;
+
+  $("adminStatus").textContent = "審査待ち情報を読み込んでいます。";
+  $("adminListings").replaceChildren();
+
+  const { data, error } = await sb
+    .from("listings")
+    .select("id,service_name,category,benefit,invite_code,invite_url,conditions,created_at,user_id")
+    .eq("status", "pending")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    $("adminStatus").textContent =
+      "読み込みに失敗しました：" + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    $("adminStatus").textContent = "現在、審査待ちの申請はありません。";
+    return;
+  }
+
+  $("adminStatus").textContent =
+    "審査待ち：" + data.length + "件";
+
+  for (const item of data) {
+    const card = document.createElement("div");
+    card.className = "admin-card";
+
+    const title = document.createElement("h3");
+    title.textContent = item.service_name;
+
+    const category = document.createElement("p");
+    category.textContent = "カテゴリ：" + item.category;
+
+    const benefit = document.createElement("p");
+    benefit.textContent = "特典：" + item.benefit;
+
+    const code = document.createElement("p");
+    code.textContent = "招待コード：" + (item.invite_code || "なし");
+
+    const conditions = document.createElement("p");
+    conditions.textContent = "利用条件：" + item.conditions;
+
+    const url = document.createElement("p");
+    url.textContent = "招待URL：" + item.invite_url;
+
+    const date = document.createElement("p");
+    date.textContent = "申請日時：" + new Date(item.created_at).toLocaleString("ja-JP");
+
+    const actions = document.createElement("div");
+    actions.className = "admin-actions";
+
+    const approve = document.createElement("button");
+    approve.className = "btn";
+    approve.textContent = "承認する";
+    approve.onclick = () => reviewListing(item.id, "approved", approve, reject);
+
+    const reject = document.createElement("button");
+    reject.className = "btn danger";
+    reject.textContent = "却下する";
+    reject.onclick = () => reviewListing(item.id, "rejected", approve, reject);
+
+    actions.append(approve, reject);
+    card.append(title, category, benefit, code, conditions, url, date, actions);
+    $("adminListings").append(card);
+  }
+}
+
+async function reviewListing(id, newStatus, approveButton, rejectButton) {
+  if (!isAdmin()) {
+    alert("運営者アカウントではありません。");
+    return;
+  }
+
+  const actionName = newStatus === "approved" ? "承認" : "却下";
+
+  if (!confirm("この申請を" + actionName + "しますか？")) return;
+
+  approveButton.disabled = true;
+  rejectButton.disabled = true;
+
+  const { data, error } = await sb
+    .from("listings")
+    .update({
+      status: newStatus,
+      reviewed_at: new Date().toISOString()
+    })
+    .eq("id", id)
+    .eq("status", "pending")
+    .select("id");
+
+  if (error) {
+    alert(actionName + "に失敗しました：" + error.message);
+    approveButton.disabled = false;
+    rejectButton.disabled = false;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    alert("更新できませんでした。すでに審査済みの可能性があります。");
+    await loadAdminListings();
+    return;
+  }
+
+  alert("申請を" + actionName + "しました。");
+  await loadAdminListings();
+  await loadListings();
+}
+
+$("search").addEventListener("input", renderListings);
+$("category").addEventListener("change", renderListings);
+</script>
+</body>
 </html>
