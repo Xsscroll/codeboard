@@ -63,16 +63,30 @@ aside ul{padding-left:18px;margin:8px 0 0}
 .admin-card{border:1px solid var(--line);padding:16px;margin-bottom:12px;border-radius:4px;background:#fff}
 .admin-card p{font-size:13px;margin:5px 0;overflow-wrap:anywhere}
 .admin-card strong{color:#34495d}
-.account-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.account-header h1{font-size:23px;margin:0;color:#1b3045}
-.account-summary{background:#f5f8fa;border:1px solid var(--line);padding:20px;border-radius:5px;margin-bottom:18px}
-.account-plan{font-size:25px;font-weight:750;color:var(--navy);margin:3px 0}
-.account-number{font-size:25px;font-weight:750;color:var(--navy)}
-.account-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f3}
-.account-row:last-child{border-bottom:0}
-.account-row span:first-child{color:var(--muted);font-size:13px}
-.account-row strong{font-size:13px;text-align:right;overflow-wrap:anywhere}
-.progress{height:8px;background:#e7edf1;border-radius:10px;overflow:hidden;margin-top:10px}
+
+/* マイアカウント：文字サイズを拡大 */
+#accountView{font-size:17px;line-height:1.8}
+#accountView .account-header h1{font-size:30px}
+#accountView .panel{padding:26px}
+#accountView .panel h2{font-size:23px;margin-bottom:20px}
+#accountView .account-summary{padding:24px}
+#accountView .account-summary .muted{font-size:16px}
+#accountView .account-plan{font-size:30px}
+#accountView .account-number{font-size:34px}
+#accountView .account-row{padding:16px 0}
+#accountView .account-row span:first-child{font-size:16px}
+#accountView .account-row strong{font-size:17px}
+#accountView .account-limit-text{font-size:16px}
+#accountView .account-load-status{font-size:15px}
+#accountView .account-listing{padding:20px;margin-top:14px}
+#accountView .account-listing h3{font-size:19px;margin-bottom:8px}
+#accountView .account-listing p{font-size:15px;margin:7px 0}
+#accountView .state-label{font-size:14px;padding:5px 10px}
+#accountView .muted{font-size:15px}
+#accountView .empty{font-size:16px;padding:34px 18px}
+#accountView .btn{font-size:16px;padding:12px 18px}
+
+.progress{height:10px;background:#e7edf1;border-radius:10px;overflow:hidden;margin-top:12px}
 .progress-fill{height:100%;background:#187653;border-radius:10px}
 .account-listing{border:1px solid var(--line);padding:15px;margin-top:10px;border-radius:4px}
 .account-listing h3{margin:0 0 6px;font-size:15px}
@@ -90,6 +104,9 @@ main{padding:22px 14px 40px}
 .card{padding:16px}
 .cardfoot{flex-direction:column;gap:7px}
 .account-row{align-items:flex-start}
+#accountView .panel{padding:20px 17px}
+#accountView .account-header h1{font-size:27px}
+#accountView .account-number{font-size:30px}
 }
 </style>
 </head>
@@ -108,8 +125,6 @@ main{padding:22px 14px 40px}
 </header>
 
 <main>
-
-<!-- トップページ -->
 <div id="homeView">
 <section class="hero">
 <p class="eyebrow">INVITATION CODE DIRECTORY</p>
@@ -167,8 +182,8 @@ main{padding:22px 14px 40px}
 <input id="inviteCode" maxlength="100">
 </div>
 <div class="field">
-<label for="inviteUrl">招待URL *</label>
-<input id="inviteUrl" type="url" maxlength="500" placeholder="https://..." required>
+<label for="inviteUrl">招待URL（任意）</label>
+<input id="inviteUrl" type="url" maxlength="500" placeholder="https://...">
 </div>
 <div class="field">
 <label for="conditions">利用条件・注意事項 *</label>
@@ -193,7 +208,7 @@ main{padding:22px 14px 40px}
 <h3>掲載基準</h3>
 <ul class="muted">
 <li>特典・条件を正確に記載する</li>
-<li>公式の招待URLを使用する</li>
+<li>招待URLは任意です</li>
 <li>審査完了後に公開する</li>
 <li>危険・違法・年齢制限のある内容は掲載不可</li>
 </ul>
@@ -218,7 +233,6 @@ main{padding:22px 14px 40px}
 </aside>
 </div>
 
-<!-- 運営者専用の審査画面 -->
 <section id="adminPanel" class="panel hidden">
 <h2>運営者専用｜掲載審査</h2>
 <p class="muted">審査待ちの申請を確認し、承認または却下できます。</p>
@@ -227,7 +241,6 @@ main{padding:22px 14px 40px}
 </section>
 </div>
 
-<!-- マイアカウント専用画面 -->
 <section id="accountView" class="hidden">
 <div class="account-header">
 <h1>マイアカウント</h1>
@@ -268,7 +281,7 @@ main{padding:22px 14px 40px}
 <span>却下</span>
 <strong id="rejectedCount">-</strong>
 </div>
-<div id="accountLoadStatus" class="muted" style="margin-top:12px"></div>
+<div id="accountLoadStatus" class="muted account-load-status" style="margin-top:12px"></div>
 </div>
 
 <div class="panel">
@@ -279,7 +292,6 @@ main{padding:22px 14px 40px}
 </div>
 </div>
 </section>
-
 </main>
 
 <footer>
@@ -289,11 +301,8 @@ Code Board｜開発版<br>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* Supabase設定 */
 const SUPABASE_URL = "https://rlvdkyguudsvncbpghci.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_M-bEpopc-uSXEGyhhTAg5Q_41Uei5G2";
-
-/* 運営者アカウントのUID */
 const ADMIN_UID = "5e264f74-a535-4cc5-a38c-13468f57fa85";
 
 let sb = null;
@@ -453,8 +462,6 @@ async function loadMyAccount() {
   const pending = listings.filter(item => item.status === "pending").length;
   const approved = listings.filter(item => item.status === "approved").length;
   const rejected = listings.filter(item => item.status === "rejected").length;
-
-  // 審査中・公開中を掲載数として数える
   const activeCount = pending + approved;
 
   $("accountPlan").textContent = plan;
@@ -477,7 +484,6 @@ async function loadMyAccount() {
   }
 
   $("accountLoadStatus").textContent = "アカウント情報を読み込みました。";
-
   renderMyListings(listings);
 }
 
@@ -572,16 +578,23 @@ $("listingForm").onsubmit = async event => {
   if (!currentUser) return;
 
   const raw = $("inviteUrl").value.trim();
-  let parsed;
+  let safeUrl = null;
 
-  try {
-    parsed = new URL(raw);
-  } catch {
-    return showStatus("URLの形式を確認してください。");
-  }
+  // URLが入力されている場合だけ形式を確認する
+  if (raw) {
+    let parsed;
 
-  if (parsed.protocol !== "https:") {
-    return showStatus("安全のためhttps://で始まるURLのみ申請できます。");
+    try {
+      parsed = new URL(raw);
+    } catch {
+      return showStatus("URLの形式を確認してください。");
+    }
+
+    if (parsed.protocol !== "https:") {
+      return showStatus("安全のためhttps://で始まるURLのみ申請できます。");
+    }
+
+    safeUrl = raw;
   }
 
   const payload = {
@@ -590,7 +603,7 @@ $("listingForm").onsubmit = async event => {
     category: $("categoryInput").value,
     benefit: $("benefit").value.trim(),
     invite_code: $("inviteCode").value.trim() || null,
-    invite_url: raw,
+    invite_url: safeUrl,
     conditions: $("conditions").value.trim(),
     status: "pending"
   };
@@ -603,6 +616,7 @@ $("listingForm").onsubmit = async event => {
 
   event.target.reset();
   showStatus("申請を受け付けました。運営者の審査後に掲載されます。");
+  loadMyAccount();
 };
 
 function showStatus(message) {
@@ -676,13 +690,21 @@ function renderListings() {
       ? "コード：" + item.invite_code
       : "招待リンクから利用";
 
-    const link = document.createElement("a");
-    link.textContent = "公式ページを開く →";
-    link.href = item.invite_url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
+    foot.append(code);
 
-    foot.append(code, link);
+    if (item.invite_url) {
+      const link = document.createElement("a");
+      link.textContent = "公式ページを開く →";
+      link.href = item.invite_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      foot.append(link);
+    } else {
+      const noLink = document.createElement("span");
+      noLink.textContent = "招待URLの登録なし";
+      foot.append(noLink);
+    }
+
     card.append(tag, heading, description, reward, foot);
     $("listings").append(card);
   }
@@ -711,8 +733,7 @@ async function loadAdminListings() {
     return;
   }
 
-  $("adminStatus").textContent =
-    "審査待ち：" + data.length + "件";
+  $("adminStatus").textContent = "審査待ち：" + data.length + "件";
 
   for (const item of data) {
     const card = document.createElement("div");
@@ -734,7 +755,7 @@ async function loadAdminListings() {
     conditions.textContent = "利用条件：" + item.conditions;
 
     const url = document.createElement("p");
-    url.textContent = "招待URL：" + item.invite_url;
+    url.textContent = "招待URL：" + (item.invite_url || "登録なし");
 
     const date = document.createElement("p");
     date.textContent = "申請日時：" + new Date(item.created_at).toLocaleString("ja-JP");
