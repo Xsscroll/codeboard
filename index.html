@@ -567,7 +567,7 @@ async function loadMyAccount() {
 
   const [planResult, listingResult] = await Promise.all([
     sb.from("user_plans")
-      .select("plan_name")
+      .select("plan_name,status,expires_at")
       .eq("user_id", userAtStart)
       .maybeSingle(),
 
@@ -594,15 +594,27 @@ async function loadMyAccount() {
     return;
   }
 
-  const plan = planResult.data?.plan_name || "FREE";
+  const planData = planResult.data;
+  const now = new Date();
+
+  const planIsValid = planData &&
+    planData.status === "active" &&
+    (!planData.expires_at ||
+      new Date(planData.expires_at).getTime() > now.getTime());
+
+  const plan = planIsValid ? planData.plan_name : "FREE";
+
   const limit = Object.prototype.hasOwnProperty.call(PLAN_LIMITS, plan)
     ? PLAN_LIMITS[plan]
     : 2;
 
   const listings = listingResult.data || [];
-  const now = new Date();
-  const currentMonth = now.getFullYear() + "-" +
-    String(now.getMonth() + 1).padStart(2, "0") + "-01";
+
+  const jstDate = new Date(
+    now.toLocaleString("en-US", { timeZone: "Asia/Tokyo" })
+  );
+  const currentMonth = jstDate.getFullYear() + "-" +
+    String(jstDate.getMonth() + 1).padStart(2, "0") + "-01";
 
   const currentMonthListings = listings.filter(item =>
     item.period_month === currentMonth
@@ -636,7 +648,6 @@ async function loadMyAccount() {
   renderMyListings(listings);
   await loadAutoContinueSetting(userAtStart);
 }
-
 async function loadAutoContinueSetting(userId) {
   if (!currentUser || currentUser.id !== userId) return;
 
