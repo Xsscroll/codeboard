@@ -838,12 +838,30 @@ function renderListings() {
     const foot = document.createElement("div");
     foot.className = "cardfoot";
 
-    const code = document.createElement("span");
-    code.textContent = item.invite_code
-      ? "コード：" + item.invite_code
-      : "招待リンクから利用";
+    if (item.invite_code) {
+  const codeButton = document.createElement("button");
+  codeButton.className = "btn alt";
+  codeButton.type = "button";
+  codeButton.textContent = "招待コードをコピー";
 
-    foot.append(code);
+  codeButton.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(item.invite_code);
+      codeButton.textContent = "コピーしました！";
+      setTimeout(() => {
+        codeButton.textContent = "招待コードをコピー";
+      }, 1500);
+    } catch {
+      alert("コピーできませんでした。ブラウザの設定を確認してください。");
+    }
+  };
+
+  foot.append(codeButton);
+} else {
+  const code = document.createElement("span");
+  code.textContent = "招待リンクから利用";
+  foot.append(code);
+}
 
     if (item.invite_url) {
       const link = document.createElement("a");
