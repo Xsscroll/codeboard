@@ -39,10 +39,14 @@ main{padding:34px 24px 56px}
 .card:last-child{border-bottom:1px solid var(--line);border-radius:0 0 4px 4px}
 .card h3{font-size:16px;margin:8px 0 5px;color:#1b3045}
 .card p{margin:0;color:var(--muted);font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.poster-name{font-size:12px;color:#667487;text-align:right}
 .tag{display:inline-block;background:#edf3f7;color:#36566e;border-radius:3px;padding:3px 8px;font-size:11px;font-weight:650}
 .reward{color:var(--green);font-size:13px;font-weight:650;margin-top:8px}
-.cardfoot{border-top:1px solid #edf0f3;padding-top:11px;margin-top:13px;display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.cardfoot{border-top:1px solid #edf0f3;padding-top:11px;margin-top:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .cardfoot a{color:#245b82;font-weight:650;text-decoration:none}
+.code-area{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.code-text{font-size:13px;font-weight:700;color:#243d53;overflow-wrap:anywhere}
 .btn{border:1px solid #1c5277;border-radius:4px;background:#1c5277;color:white;padding:10px 16px;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
 .btn:hover{background:#163f5c}
 .btn.alt{background:#fff;color:#254e6c;border-color:#bdcbd6}
@@ -115,7 +119,7 @@ main{padding:22px 14px 40px}
 .toolbar select{width:135px}
 .panel{padding:17px}
 .card{padding:16px}
-.cardfoot{flex-direction:column;gap:7px}
+.cardfoot{flex-direction:column;align-items:flex-start;gap:7px}
 #accountView .panel{padding:20px 17px}
 #accountView .account-header h1{font-size:27px}
 #accountView .account-number{font-size:30px}
@@ -272,6 +276,18 @@ main{padding:22px 14px 40px}
 </div>
 </div>
 
+<!-- ニックネーム設定 -->
+<div class="panel">
+<h2>公開ニックネーム</h2>
+<p class="muted">公開一覧の投稿者名として表示されます。メールアドレスは公開されません。</p>
+<div class="field">
+<label for="usernameInput">ニックネーム（1〜20文字）</label>
+<input id="usernameInput" type="text" maxlength="20" placeholder="例：CodeBoardユーザー">
+</div>
+<button class="btn" id="saveUsername" type="button">ニックネームを保存</button>
+<div id="usernameStatus" class="status" role="status">ニックネームを読み込んでいます。</div>
+</div>
+
 <div class="panel">
 <h2>掲載状況</h2>
 <div class="account-summary">
@@ -338,7 +354,7 @@ Code Board｜開発版<br>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://rlvdkyguudsvncbpghci.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_M-bEpopc-uSXEGyhhTAg5Q_41Uei5G2";
+const SUPABASE_ANON_KEY = "sb_publishable_M-bEpopc-uSXEGyhhTAg5G2";
 const ADMIN_UID = "5e264f74-a535-4cc5-a38c-13468f57fa85";
 
 let sb = null;
@@ -408,7 +424,16 @@ function setUser(user) {
     $("autoContinueToggle").disabled = true;
     $("autoContinueState").textContent = "現在：OFF";
     $("autoContinueStatus").textContent = "ログインすると設定できます。";
+    $("usernameInput").value = "";
+    $("usernameInput").disabled = true;
+    $("saveUsername").disabled = true;
+    $("usernameStatus").textContent = "ログインすると設定できます。";
     showHome();
+  }
+
+  if (user) {
+    $("usernameInput").disabled = false;
+    $("saveUsername").disabled = false;
   }
 
   $("adminPanel").classList.toggle("hidden", !isAdmin());
@@ -456,6 +481,76 @@ $("openAuth").onclick = () => {
   $("authPanel").scrollIntoView({ behavior: "smooth" });
 };
 
+/* ニックネームを読み込む */
+async function loadUsername(userId) {
+  if (!currentUser || currentUser.id !== userId) return;
+
+  $("usernameStatus").textContent = "ニックネームを読み込んでいます。";
+
+  const { data, error } = await sb
+    .from("profiles")
+    .select("username")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (!currentUser || currentUser.id !== userId) return;
+
+  if (error) {
+    $("usernameStatus").textContent =
+      "読み込みに失敗しました：" + error.message;
+    return;
+  }
+
+  $("usernameInput").value = data?.username || "";
+  $("usernameStatus").textContent = data?.username
+    ? "現在のニックネームを読み込みました。"
+    : "ニックネームを登録してください。";
+}
+
+/* ニックネームを保存する */
+$("saveUsername").onclick = async () => {
+  if (!currentUser || !sb) return;
+
+  const userAtStart = currentUser.id;
+  const username = $("usernameInput").value.trim();
+
+  if (!username) {
+    $("usernameStatus").textContent = "ニックネームを入力してください。";
+    return;
+  }
+
+  if (username.length > 20) {
+    $("usernameStatus").textContent = "ニックネームは20文字以内にしてください。";
+    return;
+  }
+
+  $("saveUsername").disabled = true;
+  $("usernameStatus").textContent = "保存しています。";
+
+  const { error } = await sb
+    .from("profiles")
+    .upsert({
+      user_id: userAtStart,
+      username,
+      updated_at: new Date().toISOString()
+    }, {
+      onConflict: "user_id"
+    });
+
+  if (!currentUser || currentUser.id !== userAtStart) return;
+
+  $("saveUsername").disabled = false;
+
+  if (error) {
+    $("usernameStatus").textContent =
+      "保存に失敗しました：" + error.message;
+    return;
+  }
+
+  $("usernameStatus").textContent = "ニックネームを保存しました。";
+  await loadListings();
+};
+
 async function loadMyAccount() {
   if (!currentUser || !sb) return;
 
@@ -467,6 +562,8 @@ async function loadMyAccount() {
   $("accountLimitText").textContent = "掲載上限を確認しています。";
   $("accountLoadStatus").textContent = "情報を読み込んでいます。";
   $("myListings").replaceChildren();
+
+  await loadUsername(userAtStart);
 
   const [planResult, listingResult] = await Promise.all([
     sb.from("user_plans")
@@ -689,7 +786,7 @@ $("signup").onclick = async () => {
     email,
     password,
     options: {
-      emailRedirectTo: "https://xssroll.github.io/codeboard/"
+      emailRedirectTo: "https://xsscroll.github.io/codeboard/"
     }
   });
 
@@ -768,7 +865,7 @@ function showStatus(message) {
   $("formStatus").classList.remove("hidden");
 }
 
-/* プラン別の表示優先度を含む公開掲載一覧を取得 */
+/* 公開掲載一覧を取得 */
 async function loadListings() {
   $("listings").textContent = "掲載情報を読み込んでいます。";
 
@@ -821,9 +918,18 @@ function renderListings() {
     const card = document.createElement("article");
     card.className = "card";
 
+    const top = document.createElement("div");
+    top.className = "card-top";
+
     const tag = document.createElement("span");
     tag.className = "tag";
     tag.textContent = item.category;
+
+    const poster = document.createElement("span");
+    poster.className = "poster-name";
+    poster.textContent = "投稿者：" + (item.username || "ユーザー");
+
+    top.append(tag, poster);
 
     const heading = document.createElement("h3");
     heading.textContent = item.service_name;
@@ -839,29 +945,37 @@ function renderListings() {
     foot.className = "cardfoot";
 
     if (item.invite_code) {
-  const codeButton = document.createElement("button");
-  codeButton.className = "btn alt";
-  codeButton.type = "button";
-  codeButton.textContent = "招待コードをコピー";
+      const codeArea = document.createElement("div");
+      codeArea.className = "code-area";
 
-  codeButton.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(item.invite_code);
-      codeButton.textContent = "コピーしました！";
-      setTimeout(() => {
-        codeButton.textContent = "招待コードをコピー";
-      }, 1500);
-    } catch {
-      alert("コピーできませんでした。ブラウザの設定を確認してください。");
+      const codeText = document.createElement("span");
+      codeText.className = "code-text";
+      codeText.textContent = "コード：" + item.invite_code;
+
+      const codeButton = document.createElement("button");
+      codeButton.className = "btn alt";
+      codeButton.type = "button";
+      codeButton.textContent = "コピー";
+
+      codeButton.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(item.invite_code);
+          codeButton.textContent = "コピーしました！";
+          setTimeout(() => {
+            codeButton.textContent = "コピー";
+          }, 1500);
+        } catch {
+          alert("コピーできませんでした。ブラウザの設定を確認してください。");
+        }
+      };
+
+      codeArea.append(codeText, codeButton);
+      foot.append(codeArea);
+    } else {
+      const code = document.createElement("span");
+      code.textContent = "招待リンクから利用";
+      foot.append(code);
     }
-  };
-
-  foot.append(codeButton);
-} else {
-  const code = document.createElement("span");
-  code.textContent = "招待リンクから利用";
-  foot.append(code);
-}
 
     if (item.invite_url) {
       const link = document.createElement("a");
@@ -876,7 +990,7 @@ function renderListings() {
       foot.append(noLink);
     }
 
-    card.append(tag, heading, description, reward, foot);
+    card.append(top, heading, description, reward, foot);
     $("listings").append(card);
   }
 }
