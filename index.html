@@ -338,7 +338,7 @@ Code Board｜開発版<br>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://rlvdkyguudsvncbpghci.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_M-bEpopc-uSXEGyhhTAg5Q_41Uei5G2";
+const SUPABASE_ANON_KEY = "sb_publishable_M-bEpopc-uSXEGyhhTAg5G2";
 const ADMIN_UID = "5e264f74-a535-4cc5-a38c-13468f57fa85";
 
 let sb = null;
@@ -768,20 +768,29 @@ function showStatus(message) {
   $("formStatus").classList.remove("hidden");
 }
 
+/* プラン別の表示優先度を含む公開掲載一覧を取得 */
 async function loadListings() {
+  $("listings").textContent = "掲載情報を読み込んでいます。";
+
   const { data, error } = await sb
-    .from("listings")
-    .select("id,service_name,category,benefit,invite_code,invite_url,conditions,created_at")
-    .eq("status", "approved")
-    .order("created_at", { ascending: false })
-    .limit(100);
+    .rpc("get_public_listings");
 
   if (error) {
-    $("listings").textContent = "掲載を読み込めません。設定を確認してください。";
+    console.error("公開掲載一覧の取得エラー:", error);
+    $("listings").textContent =
+      "掲載を読み込めません。Supabaseの設定を確認してください。";
     return;
   }
 
-  allListings = data || [];
+  allListings = (data || []).sort((a, b) => {
+    const weightDifference =
+      Number(b.display_weight ?? 1) - Number(a.display_weight ?? 1);
+
+    if (weightDifference !== 0) return weightDifference;
+
+    return new Date(b.created_at) - new Date(a.created_at);
+  });
+
   renderListings();
 }
 
