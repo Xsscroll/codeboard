@@ -276,7 +276,6 @@ main{padding:22px 14px 40px}
 </div>
 </div>
 
-<!-- ニックネーム設定 -->
 <div class="panel">
 <h2>公開ニックネーム</h2>
 <p class="muted">公開一覧の投稿者名として表示されます。メールアドレスは公開されません。</p>
@@ -291,7 +290,7 @@ main{padding:22px 14px 40px}
 <div class="panel">
 <h2>掲載状況</h2>
 <div class="account-summary">
-<div class="muted">今月の掲載数</div>
+<div class="muted">現在の掲載期間の掲載数</div>
 <div class="account-number" id="accountCount">読み込み中</div>
 <div class="progress">
 <div class="progress-fill" id="accountProgress" style="width:0%"></div>
@@ -314,23 +313,23 @@ main{padding:22px 14px 40px}
 </div>
 
 <div class="panel">
-<h2>月額自動継続設定</h2>
+<h2>掲載自動継続設定</h2>
 <div class="auto-setting">
 <div class="auto-setting-head">
 <div>
 <div class="auto-setting-title">掲載情報の自動継続</div>
 <div class="auto-state" id="autoContinueState">現在：OFF</div>
 </div>
-<label class="auto-toggle" aria-label="月額自動継続">
+<label class="auto-toggle" aria-label="掲載自動継続">
 <input type="checkbox" id="autoContinueToggle" disabled>
 <span class="auto-toggle-track"></span>
 </label>
 </div>
 <div class="auto-explanation">
-<p><strong>ONの場合</strong>：月が替わると、前月に公開されていた掲載情報を自動的に継続します。継続された掲載情報は、再審査なしで公開されます。</p>
-<p><strong>OFFの場合</strong>：前月の掲載情報は月末で終了し、翌月には自動継続されません。</p>
-<p>現在のプランの掲載上限を超える場合は、前月の公開情報のうち新しいものから優先して継続します。</p>
-<p>新しく申請する掲載と継続する掲載は、どちらも当月の掲載上限に含まれます。</p>
+<p><strong>ONの場合</strong>：掲載期間が終了すると、直前の掲載期間に公開されていた掲載情報を自動的に継続します。継続された掲載情報は、再審査なしで公開されます。</p>
+<p><strong>OFFの場合</strong>：直前の掲載期間の掲載情報は、掲載期間の終了時に終了し、次の期間には自動継続されません。</p>
+<p>現在のプランの掲載上限を超える場合は、直前の掲載期間の公開情報のうち新しいものから優先して継続します。</p>
+<p>新しく申請する掲載と継続する掲載は、どちらも現在の掲載期間の掲載上限に含まれます。</p>
 </div>
 <div id="autoContinueStatus" class="muted" style="margin-top:12px">設定を読み込んでいます。</div>
 </div>
@@ -565,16 +564,21 @@ async function loadMyAccount() {
 
   await loadUsername(userAtStart);
 
-  const [planResult, listingResult] = await Promise.all([
+  const [planResult, listingResult, settingsResult] = await Promise.all([
     sb.from("user_plans")
       .select("plan_name,status,expires_at")
       .eq("user_id", userAtStart)
       .maybeSingle(),
 
     sb.from("listings")
-      .select("id,service_name,category,benefit,status,created_at,period_month")
+      .select("id,service_name,category,benefit,status,created_at,period_month,period_started_at")
       .eq("user_id", userAtStart)
-      .order("created_at", { ascending: false })
+      .order("created_at", { ascending: false }),
+
+    sb.from("user_settings")
+      .select("period_started_at,period_ends_at")
+      .eq("user_id", userAtStart)
+      .maybeSingle()
   ]);
 
   if (!currentUser || currentUser.id !== userAtStart) return;
@@ -594,6 +598,22 @@ async function loadMyAccount() {
     return;
   }
 
+  if (settingsResult.error) {
+    $("accountLoadStatus").textContent =
+      "掲載期間の取得に失敗しました：" + settingsResult.error.message;
+    $("accountCount").textContent = "取得できません";
+    return;
+  }
+
+  const settings = settingsResult.data;
+
+  if (!settings?.period_started_at) {
+    $("accountLoadStatus").textContent =
+      "掲載期間の開始日時が設定されていません。運営者に確認してください。";
+    $("accountCount").textContent = "取得できません";
+    return;
+  }
+
   const planData = planResult.data;
   const now = new Date();
 
@@ -608,31 +628,57 @@ async function loadMyAccount() {
     ? PLAN_LIMITS[plan]
     : 2;
 
+  const isPermanent = plan === "永久";
+
+  if (!isPermanent && !settings.period_ends_at) {
+    $("accountLoadStatus").textContent =
+      "掲載期間の終了日時が設定されていません。運営者に確認してください。";
+    $("accountCount").textContent = "取得できません";
+    return;
+  }
+
   const listings = listingResult.data || [];
 
-  const jstDate = new Date(
-    now.toLocaleString("en-US", { timeZone: "Asia/Tokyo" })
-  );
-  const currentMonth = jstDate.getFullYear() + "-" +
-    String(jstDate.getMonth() + 1).padStart(2, "0") + "-01";
+  const periodStart = new Date(settings.period_started_at).getTime();
 
-  const currentMonthListings = listings.filter(item =>
-    item.period_month === currentMonth
+  const currentPeriodListings = listings.filter(item =>
+    item.period_started_at &&
+    new Date(item.period_started_at).getTime() === periodStart
   );
 
-  const pending = currentMonthListings.filter(item => item.status === "pending").length;
-  const approved = currentMonthListings.filter(item => item.status === "approved").length;
-  const rejected = currentMonthListings.filter(item => item.status === "rejected").length;
+  const pending = currentPeriodListings.filter(
+    item => item.status === "pending"
+  ).length;
+
+  const approved = currentPeriodListings.filter(
+    item => item.status === "approved"
+  ).length;
+
+  const rejected = currentPeriodListings.filter(
+    item => item.status === "rejected"
+  ).length;
+
   const activeCount = pending + approved;
+
+  const formatDate = date =>
+    new Date(date).toLocaleString("ja-JP", {
+      timeZone: "Asia/Tokyo"
+    });
 
   $("accountPlan").textContent = plan;
   $("pendingCount").textContent = pending + "件";
   $("approvedCount").textContent = approved + "件";
   $("rejectedCount").textContent = rejected + "件";
 
+  const periodText = isPermanent
+    ? "掲載開始：" + formatDate(settings.period_started_at) + " ／ 期限なし"
+    : "掲載期間：" + formatDate(settings.period_started_at) +
+      " ～ " + formatDate(settings.period_ends_at);
+
   if (limit === null) {
     $("accountCount").textContent = activeCount + "件";
-    $("accountLimitText").textContent = "掲載上限：無制限";
+    $("accountLimitText").textContent =
+      "掲載上限：無制限 ／ " + periodText;
     $("accountProgress").style.width = "100%";
   } else {
     const remaining = Math.max(0, limit - activeCount);
@@ -640,14 +686,19 @@ async function loadMyAccount() {
 
     $("accountCount").textContent = activeCount + " / " + limit + "件";
     $("accountLimitText").textContent =
-      "残り " + remaining + "件 ／ 掲載上限 " + limit + "件";
+      "残り " + remaining + "件 ／ 掲載上限 " + limit +
+      "件 ／ " + periodText;
+
     $("accountProgress").style.width = percentage + "%";
   }
 
-  $("accountLoadStatus").textContent = "アカウント情報を読み込みました。";
+  $("accountLoadStatus").textContent =
+    "現在の掲載期間の情報を読み込みました。";
+
   renderMyListings(listings);
   await loadAutoContinueSetting(userAtStart);
 }
+
 async function loadAutoContinueSetting(userId) {
   if (!currentUser || currentUser.id !== userId) return;
 
